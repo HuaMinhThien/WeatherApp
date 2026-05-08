@@ -522,8 +522,6 @@ main{
         height: 70px;
     }
     .sec1-param-box{
-        max-width: 20vw;
-        width: 100%;
         height: 80px;
     }
 
@@ -551,7 +549,7 @@ main{
     }
 
     .sec1-param-box{
-        max-width: 198px;
+        width: 173px;
         
     }
 
@@ -565,7 +563,7 @@ main{
         margin-left: 20px;
     }
     .sec2-daily-box{       
-        width: 94px;
+        width: 115px
     }
 
     

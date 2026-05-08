@@ -30,6 +30,7 @@ export const renderFavourite = () => {
                 renderFavourite();
             });
         });
+        let res_getWeather_cache = null;
         const locationButtons = sectionFavourite.querySelectorAll(".btn-location");
         locationButtons.forEach((btn, index) => {
             btn.addEventListener("click", async () => {
@@ -40,13 +41,14 @@ export const renderFavourite = () => {
                     dailyWeather(res_getWeather.daily);
                     hourlyWeather(0, res_getWeather.hourly);
                     selectWeekdays(res_getWeather.daily);
+                    res_getWeather_cache = res_getWeather;
                 }
-                const btnSelectDay = document.querySelectorAll(".day");
-                btnSelectDay.forEach((li, index) => {
-                    li.addEventListener("click", () => {
-                        hourlyWeather(index, res_getWeather.hourly);
-                    });
-                });
+            });
+        });
+        const btnSelectDay = document.querySelectorAll(".day");
+        btnSelectDay.forEach((li, index) => {
+            li.addEventListener("click", () => {
+                hourlyWeather(index, res_getWeather_cache.hourly);
             });
         });
     }
