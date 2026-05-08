@@ -77,7 +77,7 @@ header>img{
 main{
     width: 1300px;
     justify-self: center;
-    margin: 0px 0px;
+    margin: 20px 0px;
     display: grid;
     gap: 10px;
 }
