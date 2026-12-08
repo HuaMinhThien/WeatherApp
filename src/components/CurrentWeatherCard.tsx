@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import type { CurrentWeather } from "@/types/weather";
+import { attach3DTilt } from "@/utils/tilt3d";
 import { getWeatherIcon } from "@/utils/weatherStatus";
 
 interface CurrentWeatherCardProps {
@@ -12,6 +16,14 @@ export function CurrentWeatherCard({
   current,
   onAddFavourite,
 }: CurrentWeatherCardProps) {
+  const heroCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const card = heroCardRef.current;
+    if (!card) return;
+    return attach3DTilt(card, 8);
+  }, []);
+
   let formattedDate = "--, --, ----";
   if (current) {
     const date = new Date(current.time);
@@ -25,7 +37,7 @@ export function CurrentWeatherCard({
 
   return (
     <section className="sec1-today-Weather">
-      <div className="sec1-main-box">
+      <div className="sec1-main-box" ref={heroCardRef}>
         <div className="sec1-m-left">
           <h3>{locationName ?? "---"}</h3>
           <p>{formattedDate}</p>

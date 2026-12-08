@@ -254,10 +254,18 @@ main {
 }
 
 .sec1-main-box {
-    background-image: url('/images/bg-today-large.svg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    position: relative;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transform-style: preserve-3d;
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+    transition: transform 0.4s ease-out;
+    will-change: transform;
     width: 100%;
     min-height: 240px;
     border-radius: 12px;
@@ -266,6 +274,25 @@ main {
     align-items: center;
     gap: 16px;
     padding: 24px;
+}
+
+.sec1-main-box::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+        circle 280px at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(255, 255, 255, 0.18),
+        transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.sec1-main-box:hover::before {
+    opacity: 1;
 }
 
 .sec1-m-left {
@@ -308,11 +335,26 @@ main {
     font-size: clamp(3rem, 6vw, 5rem);
     font-weight: 600;
     flex-shrink: 0;
+    transform-style: preserve-3d;
 }
 
 .sec1-m-right img {
     height: clamp(64px, 8vw, 100px);
     width: auto;
+    animation: float 4s ease-in-out infinite;
+}
+
+.sec1-m-right p {
+    transform: translateZ(20px);
+}
+
+@keyframes float {
+    0%, 100% {
+        transform: translateZ(50px) translateY(-6px);
+    }
+    50% {
+        transform: translateZ(50px) translateY(6px);
+    }
 }
 
 .sec1-parameter {
@@ -532,7 +574,6 @@ main {
     }
 
     .sec1-main-box {
-        background-image: url('/images/bg-today-small.svg');
         flex-direction: column;
         text-align: center;
         padding: 24px 16px;
