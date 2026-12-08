@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { CurrentWeather } from "@/types/weather";
 import { attach3DTilt } from "@/utils/tilt3d";
+import { isNightTime, startWeatherCanvas } from "@/utils/weatherCanvas";
 import { getWeatherIcon } from "@/utils/weatherStatus";
 
 interface CurrentWeatherCardProps {
@@ -17,12 +18,28 @@ export function CurrentWeatherCard({
   onAddFavourite,
 }: CurrentWeatherCardProps) {
   const heroCardRef = useRef<HTMLDivElement>(null);
+  const weatherCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const card = heroCardRef.current;
     if (!card) return;
     return attach3DTilt(card, 8);
   }, []);
+
+  useEffect(() => {
+    const canvas = weatherCanvasRef.current;
+    if (!canvas) return;
+    if (!current) {
+      const ctx = canvas.getContext("2d");
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    return startWeatherCanvas(
+      canvas,
+      current.weather_code,
+      isNightTime(current.time)
+    );
+  }, [current?.weather_code, current?.time]);
 
   let formattedDate = "--, --, ----";
   if (current) {
@@ -38,6 +55,11 @@ export function CurrentWeatherCard({
   return (
     <section className="sec1-today-Weather">
       <div className="sec1-main-box" ref={heroCardRef}>
+        <canvas
+          ref={weatherCanvasRef}
+          className="hero-weather-canvas"
+          aria-hidden="true"
+        />
         <div className="sec1-m-left">
           <h3>{locationName ?? "---"}</h3>
           <p>{formattedDate}</p>
