@@ -1,0 +1,130 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getLocationCoords, getWeather } from "@/services/weatherApi";
+import type { FavouriteLocation, Location, WeatherResponse } from "@/types/weather";
+import { CurrentWeatherCard } from "./CurrentWeatherCard";
+import { DailyForecast } from "./DailyForecast";
+import { FavouriteList } from "./FavouriteList";
+import { Header } from "./Header";
+import { HourlyForecast } from "./HourlyForecast";
+import { SearchBar } from "./SearchBar";
+
+const FAVOURITES_STORAGE_KEY = "favorite-locations";
+
+export function WeatherApp() {
+  const [location, setLocation] = useState<Location | null>(null);
+  const [weather, setWeather] = useState<WeatherResponse | null>(null);
+  const [selectedDayIndex, setSelectedDayIndex] = useState(0);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showFavourites, setShowFavourites] = useState(false);
+  const [favourites, setFavourites] = useState<FavouriteLocation[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(FAVOURITES_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) {
+        setFavourites(parsed);
+      }
+    } catch {
+      setFavourites([]);
+    }
+  }, []);
+
+  const persistFavourites = (next: FavouriteLocation[]) => {
+    setFavourites(next);
+    localStorage.setItem(FAVOURITES_STORAGE_KEY, JSON.stringify(next));
+  };
+
+  const handleSearch = async (query: string) => {
+    setIsLoading(true);
+    try {
+      const loc = await getLocationCoords(query);
+      if (!loc) {
+        alert("Location not found. Please try again.");
+        return;
+      }
+
+      const weatherData = await getWeather(loc.lat, loc.lon);
+      if (!weatherData) {
+        alert("Failed to fetch weather data. Please try again.");
+        return;
+      }
+
+      setLocation(loc);
+      setWeather(weatherData);
+      setSelectedDayIndex(0);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSelectFavourite = async (fav: FavouriteLocation) => {
+    setIsLoading(true);
+    try {
+      const weatherData = await getWeather(fav.lat, fav.lon);
+      if (!weatherData) return;
+
+      setLocation({ name: fav.name, lat: fav.lat, lon: fav.lon });
+      setWeather(weatherData);
+      setSelectedDayIndex(0);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleAddFavourite = () => {
+    if (!location) return;
+    const name = location.name || "Unknown Location";
+    const exists = favourites.some((item) => item.name === name);
+    if (exists) {
+      alert(`Location "${name}" is already in favorites!`);
+      return;
+    }
+
+    const next = [...favourites, { name, lat: location.lat, lon: location.lon }];
+    persistFavourites(next);
+    setShowFavourites(true);
+    alert(`Location "${name}" has been added to favorites!`);
+  };
+
+  const handleDeleteFavourite = (index: number) => {
+    const next = favourites.filter((_, i) => i !== index);
+    persistFavourites(next);
+  };
+
+  return (
+    <>
+      <Header onToggleFavourites={() => setShowFavourites((prev) => !prev)} />
+
+      <main>
+        <h1 id="title">How&apos;s the sky looking today?</h1>
+
+        <SearchBar onSearch={handleSearch} isLoading={isLoading} />
+
+        <FavouriteList
+          favourites={favourites}
+          visible={showFavourites}
+          onSelect={handleSelectFavourite}
+          onDelete={handleDeleteFavourite}
+        />
+
+        <CurrentWeatherCard
+          locationName={location?.name ?? null}
+          current={weather?.current ?? null}
+          onAddFavourite={handleAddFavourite}
+        />
+
+        <DailyForecast daily={weather?.daily ?? null} />
+
+        <HourlyForecast
+          hourly={weather?.hourly ?? null}
+          daily={weather?.daily ?? null}
+          selectedDayIndex={selectedDayIndex}
+          onSelectDay={setSelectedDayIndex}
+        />
+      </main>
+    </>
+  );
+}
