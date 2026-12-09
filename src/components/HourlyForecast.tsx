@@ -48,7 +48,13 @@ export function HourlyForecast({
 
   const currentDayLabel = weekdays[selectedDayIndex] ?? weekdays[0] ?? "Tuesday";
 
-  let hourlyItems: { time: string; temp: number; icon: string; label: string }[] = [];
+  let hourlyItems: {
+    time: string;
+    temp: number;
+    icon: string;
+    label: string;
+    isNow: boolean;
+  }[] = [];
 
   if (hourly) {
     const now = new Date();
@@ -62,11 +68,13 @@ export function HourlyForecast({
     hourlyItems = selectedTimes.map((time, i) => {
       const idx = finalStartIndex + i;
       const hour = new Date(time).getHours();
+      const isNow = selectedDayIndex === 0 && i === 0;
       return {
         time,
         temp: Math.round(hourly.temperature_2m[idx] ?? 0),
         icon: getWeatherIcon(hourly.weather_code[idx] ?? 0),
-        label: selectedDayIndex === 0 && i === 0 ? "Now" : `${hour}:00`,
+        label: isNow ? "Now" : `${hour}:00`,
+        isNow,
       };
     });
   }
@@ -95,7 +103,7 @@ export function HourlyForecast({
             {weekdays.map((day, index) => (
               <li
                 key={`${day}-${index}`}
-                className="day"
+                className={`day${index === selectedDayIndex ? " is-selected" : ""}`}
                 onClick={() => {
                   onSelectDay(index);
                   setIsOpen(false);
@@ -111,21 +119,27 @@ export function HourlyForecast({
       <div className="sec3-hourly">
         {hourlyItems.length > 0
           ? hourlyItems.map((item) => (
-              <div key={item.time} className="sec3-hourly-box">
-                <div>
-                  <img src={item.icon} alt="" />
-                  <p>{item.label}</p>
-                </div>
-                <p>{item.temp}°</p>
+              <div
+                key={item.time}
+                className={`sec3-hourly-box${item.isNow ? " is-now" : ""}`}
+              >
+                {item.isNow ? (
+                  <span className="hourly-now-badge">
+                    <span className="hourly-now-dot" aria-hidden="true" />
+                    Now
+                  </span>
+                ) : (
+                  <p className="hourly-time">{item.label}</p>
+                )}
+                <img src={item.icon} alt="" />
+                <p className="hourly-temp">{item.temp}°</p>
               </div>
             ))
           : Array.from({ length: 8 }).map((_, i) => (
               <div key={i} className="sec3-hourly-box">
-                <div>
-                  <img src="/images/icon-rain.webp" alt="" />
-                  <p>-- </p>
-                </div>
-                <p>--°</p>
+                <p className="hourly-time">--</p>
+                <img src="/images/icon-rain.webp" alt="" />
+                <p className="hourly-temp">--°</p>
               </div>
             ))}
       </div>
