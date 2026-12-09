@@ -16,26 +16,55 @@ const PLACEHOLDER_DAYS = [
 ];
 
 export function DailyForecast({ daily }: DailyForecastProps) {
+  const weekMin = daily ? Math.min(...daily.temperature_2m_min.map(Math.round)) : 0;
+  const weekMax = daily ? Math.max(...daily.temperature_2m_max.map(Math.round)) : 1;
+  const weekSpan = Math.max(weekMax - weekMin, 1);
+
   return (
     <section className="sec2-daily-forecast">
       <h3>Daily forecast</h3>
       <div className="sec2-daily">
         {daily
           ? daily.time.map((time, index) => {
-              const weekday = new Date(time).toLocaleDateString("en-US", {
-                weekday: "short",
-              });
+              const weekday =
+                index === 0
+                  ? "Today"
+                  : new Date(time).toLocaleDateString("en-US", {
+                      weekday: "short",
+                    });
               const maxTemp = Math.round(daily.temperature_2m_max[index] ?? 0);
               const minTemp = Math.round(daily.temperature_2m_min[index] ?? 0);
               const icon = getWeatherIcon(daily.weather_code[index] ?? 0);
+              const leftPct = ((minTemp - weekMin) / weekSpan) * 100;
+              const widthPct = Math.max(((maxTemp - minTemp) / weekSpan) * 100, 14);
+              const clampedLeft = Math.min(leftPct, 100 - widthPct);
 
               return (
-                <div key={time} className="sec2-daily-box">
+                <div
+                  key={time}
+                  className={`sec2-daily-box${index === 0 ? " is-today" : ""}`}
+                >
                   <p>{weekday}</p>
                   <img src={icon} alt="" />
+                  <div className="temp-range-track" aria-hidden="true">
+                    <div
+                      className="temp-range-fill"
+                      style={{
+                        left: `${clampedLeft.toFixed(1)}%`,
+                        width: `${widthPct.toFixed(1)}%`,
+                      }}
+                    >
+                      {index === 0 && (
+                        <span
+                          className="temp-range-dot"
+                          style={{ left: "50%" }}
+                        />
+                      )}
+                    </div>
+                  </div>
                   <div className="sec2-daily-box-temperature">
                     <p>{maxTemp}°</p>
-                    <p>{minTemp}°</p>
+                    <p className="temp-min">{minTemp}°</p>
                   </div>
                 </div>
               );
@@ -44,9 +73,10 @@ export function DailyForecast({ daily }: DailyForecastProps) {
               <div key={day.label} className="sec2-daily-box">
                 <p>{day.label}</p>
                 <img src={day.icon} alt="" />
+                <div className="temp-range-track" aria-hidden="true" />
                 <div className="sec2-daily-box-temperature">
                   <p>--°</p>
-                  <p>--°</p>
+                  <p className="temp-min">--°</p>
                 </div>
               </div>
             ))}
