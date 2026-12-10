@@ -57,23 +57,19 @@ export function HourlyForecast({
   }[] = [];
 
   if (hourly) {
-    const now = new Date();
-    const currentHourStr = `T${String(now.getHours()).padStart(2, "0")}:00`;
+    const currentHour = new Date().getHours();
     const dayStart = selectedDayIndex * 24;
     const dayTimes = hourly.time.slice(dayStart, dayStart + 24);
-    const relativeIndex = dayTimes.findIndex((t) => t.includes(currentHourStr));
-    const finalStartIndex = dayStart + (relativeIndex !== -1 ? relativeIndex : 0);
 
-    const selectedTimes = hourly.time.slice(finalStartIndex, finalStartIndex + 8);
-    hourlyItems = selectedTimes.map((time, i) => {
-      const idx = finalStartIndex + i;
+    hourlyItems = dayTimes.map((time, i) => {
+      const idx = dayStart + i;
       const hour = new Date(time).getHours();
-      const isNow = selectedDayIndex === 0 && i === 0;
+      const isNow = selectedDayIndex === 0 && hour === currentHour;
       return {
         time,
         temp: Math.round(hourly.temperature_2m[idx] ?? 0),
         icon: getWeatherIcon(hourly.weather_code[idx] ?? 0),
-        label: isNow ? "Now" : `${hour}:00`,
+        label: isNow ? "Now" : `${String(hour).padStart(2, "0")}:00`,
         isNow,
       };
     });
