@@ -26,8 +26,9 @@ export async function getWeather(
       longitude: lon,
       current:
         "temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,weather_code",
-      hourly: "temperature_2m,weather_code",
-      daily: "weather_code,temperature_2m_max,temperature_2m_min",
+      hourly: "temperature_2m,weather_code,relative_humidity_2m",
+      daily:
+        "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,wind_speed_10m_max",
       timezone: "Asia/Bangkok",
     });
 
