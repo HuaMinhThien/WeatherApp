@@ -3,6 +3,8 @@ import { getWeatherIcon } from "@/utils/weatherStatus";
 
 interface DailyForecastProps {
   daily: DailyWeather | null;
+  selectedDayIndex: number;
+  onSelectDay: (index: number) => void;
 }
 
 const PLACEHOLDER_DAYS = [
@@ -15,7 +17,11 @@ const PLACEHOLDER_DAYS = [
   { label: "Mon", icon: "/images/icon-sunny.webp" },
 ];
 
-export function DailyForecast({ daily }: DailyForecastProps) {
+export function DailyForecast({
+  daily,
+  selectedDayIndex,
+  onSelectDay,
+}: DailyForecastProps) {
   const weekMin = daily ? Math.min(...daily.temperature_2m_min.map(Math.round)) : 0;
   const weekMax = daily ? Math.max(...daily.temperature_2m_max.map(Math.round)) : 1;
   const weekSpan = Math.max(weekMax - weekMin, 1);
@@ -29,7 +35,7 @@ export function DailyForecast({ daily }: DailyForecastProps) {
               const weekday =
                 index === 0
                   ? "Today"
-                  : new Date(time).toLocaleDateString("en-US", {
+                  : new Date(`${time}T12:00`).toLocaleDateString("en-US", {
                       weekday: "short",
                     });
               const maxTemp = Math.round(daily.temperature_2m_max[index] ?? 0);
@@ -38,11 +44,15 @@ export function DailyForecast({ daily }: DailyForecastProps) {
               const leftPct = ((minTemp - weekMin) / weekSpan) * 100;
               const widthPct = Math.max(((maxTemp - minTemp) / weekSpan) * 100, 14);
               const clampedLeft = Math.min(leftPct, 100 - widthPct);
+              const isSelected = index === selectedDayIndex;
 
               return (
-                <div
+                <button
                   key={time}
-                  className={`sec2-daily-box${index === 0 ? " is-today" : ""}`}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => onSelectDay(index)}
+                  className={`sec2-daily-box${index === 0 ? " is-today" : ""}${isSelected ? " is-active" : ""}`}
                 >
                   <p>{weekday}</p>
                   <img src={icon} alt="" />
@@ -66,7 +76,7 @@ export function DailyForecast({ daily }: DailyForecastProps) {
                     <p>{maxTemp}°</p>
                     <p className="temp-min">{minTemp}°</p>
                   </div>
-                </div>
+                </button>
               );
             })
           : PLACEHOLDER_DAYS.map((day) => (
