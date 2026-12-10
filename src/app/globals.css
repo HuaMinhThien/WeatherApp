@@ -753,6 +753,9 @@ button.sec2-daily-box:focus-visible {
         inset 0 1px 0 rgba(255, 255, 255, 0.3);
     grid-column: 2 / 3;
     grid-row: 3 / 6;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
     width: 100%;
     border-radius: 16px;
     padding-bottom: 16px;
@@ -861,23 +864,27 @@ button.sec2-daily-box:focus-visible {
 
 .sec3-hourly {
     width: 100%;
-    padding: 10px 20px 14px;
+    flex: 1;
+    min-height: 0;
+    max-height: 560px;
+    padding: 6px 20px 10px;
     display: flex;
-    flex-direction: row;
-    gap: 12px;
-    overflow-x: auto;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: thin;
     scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
 }
 
 .sec3-hourly::-webkit-scrollbar {
-    height: 6px;
+    width: 6px;
 }
 
 .sec3-hourly::-webkit-scrollbar-track {
     background: rgba(255, 255, 255, 0.04);
     border-radius: 999px;
-    margin: 0 20px;
+    margin: 6px 0;
 }
 
 .sec3-hourly::-webkit-scrollbar-thumb {
@@ -890,34 +897,34 @@ button.sec2-daily-box:focus-visible {
 }
 
 .sec3-hourly-box {
-    flex: 0 0 92px;
+    flex: 0 0 auto;
+    width: 100%;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 16px;
+    border-radius: 12px;
     box-shadow:
-        0 10px 24px rgba(0, 0, 0, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.28);
-    padding: 14px 10px;
+        0 6px 16px rgba(0, 0, 0, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    padding: 10px 14px;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    justify-content: flex-start;
+    gap: 12px;
     transition:
-        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.3s ease,
-        border-color 0.3s ease,
-        box-shadow 0.3s ease;
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
     will-change: transform;
 }
 
 .sec3-hourly-box:hover {
-    transform: translateY(-6px) scale(1.03);
+    transform: translateX(4px);
     border-color: rgba(129, 140, 248, 0.5);
     box-shadow:
-        0 16px 30px rgba(0, 0, 0, 0.32),
-        0 0 16px rgba(99, 102, 241, 0.25),
-        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+        0 10px 22px rgba(0, 0, 0, 0.28),
+        0 0 14px rgba(99, 102, 241, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .sec3-hourly-box.is-now {
@@ -934,9 +941,10 @@ button.sec2-daily-box:focus-visible {
 }
 
 .hourly-time {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.78);
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.85);
     font-weight: 500;
+    margin-right: auto;
 }
 
 .hourly-now-badge {
@@ -951,6 +959,7 @@ button.sec2-daily-box:focus-visible {
     background: rgba(56, 189, 248, 0.2);
     border: 1px solid rgba(56, 189, 248, 0.55);
     color: #e0f2fe;
+    margin-right: auto;
 }
 
 .hourly-now-dot {
@@ -962,8 +971,10 @@ button.sec2-daily-box:focus-visible {
 }
 
 .sec3-hourly-box > img {
-    height: 40px;
-    width: auto;
+    order: -1;
+    height: 32px;
+    width: 32px;
+    object-fit: contain;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
 }
 
