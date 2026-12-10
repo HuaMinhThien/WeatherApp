@@ -94,6 +94,36 @@ export function WeatherApp() {
     persistFavourites(next);
   };
 
+  const heroCurrent = (() => {
+    if (!weather) return null;
+    if (selectedDayIndex === 0) return weather.current;
+
+    const { daily, hourly } = weather;
+    const dateStr = daily.time[selectedDayIndex];
+    if (!dateStr) return weather.current;
+
+    const dayStart = selectedDayIndex * 24;
+    const dayHumidity = hourly.relative_humidity_2m?.slice(dayStart, dayStart + 24) ?? [];
+    const avgHumidity =
+      dayHumidity.length > 0
+        ? Math.round(dayHumidity.reduce((sum, v) => sum + v, 0) / dayHumidity.length)
+        : 0;
+    const temp = Math.round(daily.temperature_2m_max[selectedDayIndex] ?? 0);
+
+    return {
+      time: `${dateStr}T12:00`,
+      interval: 0,
+      temperature_2m: temp,
+      apparent_temperature: Math.round(
+        daily.apparent_temperature_max?.[selectedDayIndex] ?? temp
+      ),
+      relative_humidity_2m: avgHumidity,
+      wind_speed_10m: daily.wind_speed_10m_max?.[selectedDayIndex] ?? 0,
+      precipitation: daily.precipitation_sum?.[selectedDayIndex] ?? 0,
+      weather_code: daily.weather_code[selectedDayIndex] ?? 0,
+    };
+  })();
+
   return (
     <>
       <Header onToggleFavourites={() => setShowFavourites((prev) => !prev)} />
@@ -112,11 +142,15 @@ export function WeatherApp() {
 
         <CurrentWeatherCard
           locationName={location?.name ?? null}
-          current={weather?.current ?? null}
+          current={heroCurrent}
           onAddFavourite={handleAddFavourite}
         />
 
-        <DailyForecast daily={weather?.daily ?? null} />
+        <DailyForecast
+          daily={weather?.daily ?? null}
+          selectedDayIndex={selectedDayIndex}
+          onSelectDay={setSelectedDayIndex}
+        />
 
         <HourlyForecast
           hourly={weather?.hourly ?? null}

@@ -20,7 +20,7 @@ export function FavouriteList({
   return (
     <section id="sec-favourite" className="favourite-location">
       {favourites.length === 0 ? (
-        <p style={{ fontSize: "12px", color: "#888", padding: "10px" }}>
+        <p style={{ fontSize: "12px", color: "rgba(255, 255, 255, 0.78)", padding: "10px" }}>
           No favorites
         </p>
       ) : (

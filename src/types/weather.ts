@@ -39,6 +39,7 @@ export interface HourlyWeather {
   time: string[];
   temperature_2m: number[];
   weather_code: number[];
+  relative_humidity_2m?: number[];
 }
 
 export interface DailyWeather {
@@ -46,6 +47,9 @@ export interface DailyWeather {
   weather_code: number[];
   temperature_2m_max: number[];
   temperature_2m_min: number[];
+  apparent_temperature_max?: number[];
+  precipitation_sum?: number[];
+  wind_speed_10m_max?: number[];
 }
 
 export interface WeatherResponse {

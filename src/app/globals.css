@@ -45,6 +45,8 @@ header > img {
     border-radius: 5px;
     padding: 8px 12px;
     background-color: hsl(243, 27%, 20%);
+    color: #fff;
+    font-family: inherit;
     cursor: pointer;
     list-style: none;
 }
@@ -563,6 +565,11 @@ main {
     min-width: 0;
 }
 
+.param-wind-info .current-param {
+    white-space: nowrap;
+    font-size: clamp(1.05rem, 1.65vw, 1.45rem);
+}
+
 .wind-compass {
     width: 62px;
     height: 62px;
@@ -625,6 +632,8 @@ main {
         inset 0 1px 0 rgba(255, 255, 255, 0.28);
     border-radius: 12px;
     width: 100%;
+    color: inherit;
+    font-family: inherit;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -639,6 +648,15 @@ main {
     will-change: transform;
 }
 
+button.sec2-daily-box {
+    cursor: pointer;
+}
+
+button.sec2-daily-box:focus-visible {
+    outline: 2px solid #38bdf8;
+    outline-offset: 2px;
+}
+
 .sec2-daily-box:hover {
     transform: translateY(-4px) scale(1.015);
     background: rgba(255, 255, 255, 0.11);
@@ -651,6 +669,7 @@ main {
 
 .sec2-daily-box:active,
 .sec2-daily-box.is-active {
+    background: rgba(56, 189, 248, 0.14);
     border-color: rgba(56, 189, 248, 0.8);
     box-shadow:
         0 12px 24px rgba(0, 0, 0, 0.3),
@@ -958,7 +977,7 @@ main {
 /* Tablet & smaller laptops */
 @media (max-width: 1024px) {
     main {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 20px;
     }
 
