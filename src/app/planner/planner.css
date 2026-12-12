@@ -1,12 +1,14 @@
 .planner-main {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 20px;
   width: min(1300px, 92%);
   margin: 90px auto 36px;
 }
 
 .planner-title-row {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -242,6 +244,7 @@
 
 /* Main 2-column workspace */
 .planner-workspace {
+  width: 100%;
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);
   gap: 20px;
@@ -551,6 +554,8 @@
 /* Interactive Map */
 .map-stage {
   position: relative;
+  width: 100%;
+  min-width: 0;
   min-height: 580px;
   height: 100%;
   border-radius: 20px;
