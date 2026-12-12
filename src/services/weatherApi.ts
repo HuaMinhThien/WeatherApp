@@ -1,4 +1,106 @@
+import type { PlaceSearchResult, SpaceType } from "@/types/trip";
 import type { Location, WeatherResponse } from "@/types/weather";
+
+interface NominatimPlace {
+  place_id?: number;
+  name?: string;
+  display_name?: string;
+  lat: string;
+  lon: string;
+  category?: string;
+  type?: string;
+}
+
+const INDOOR_CATEGORIES = new Set(["shop", "building", "office", "craft"]);
+const INDOOR_TOURISM = new Set([
+  "museum",
+  "gallery",
+  "hotel",
+  "hostel",
+  "guest_house",
+  "motel",
+  "aquarium",
+]);
+const OUTDOOR_AMENITIES = new Set([
+  "parking",
+  "bench",
+  "fountain",
+  "marketplace",
+  "bicycle_parking",
+  "bus_station",
+  "ferry_terminal",
+]);
+
+function inferSpaceType(category?: string, type?: string): SpaceType {
+  if (category && INDOOR_CATEGORIES.has(category)) return "indoor";
+  if (category === "amenity" && (!type || !OUTDOOR_AMENITIES.has(type))) return "indoor";
+  if (category === "tourism" && type && INDOOR_TOURISM.has(type)) return "indoor";
+  if (type === "mall" || type === "department_store" || type === "supermarket") return "indoor";
+  return "outdoor";
+}
+
+function toPlaceResult(item: NominatimPlace, fallbackLat?: number, fallbackLon?: number): PlaceSearchResult {
+  const lat = Number(item.lat);
+  const lon = Number(item.lon);
+  const safeLat = Number.isFinite(lat) ? lat : (fallbackLat ?? 0);
+  const safeLon = Number.isFinite(lon) ? lon : (fallbackLon ?? 0);
+  const displayName = item.display_name ?? `${safeLat.toFixed(4)}, ${safeLon.toFixed(4)}`;
+  const firstSegment = displayName.split(",")[0]?.trim();
+  const name = item.name?.trim() || firstSegment || `${safeLat.toFixed(4)}, ${safeLon.toFixed(4)}`;
+
+  return {
+    id: String(item.place_id ?? `${safeLat.toFixed(5)}-${safeLon.toFixed(5)}`),
+    name,
+    displayName,
+    lat: safeLat,
+    lon: safeLon,
+    spaceType: inferSpaceType(item.category, item.type),
+  };
+}
+
+export async function searchLocations(query: string): Promise<PlaceSearchResult[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return [];
+
+  try {
+    const encoded = encodeURIComponent(trimmed);
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?q=${encoded}&format=jsonv2&addressdetails=1&limit=6&accept-language=vi`
+    );
+    if (!res.ok) return [];
+
+    const data = (await res.json()) as NominatimPlace[];
+    if (!Array.isArray(data)) return [];
+    return data.slice(0, 6).map((item) => toPlaceResult(item));
+  } catch (error) {
+    console.error("Error searching locations:", error);
+    return [];
+  }
+}
+
+export async function reverseGeocode(lat: number, lon: number): Promise<PlaceSearchResult> {
+  const fallbackName = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+  const fallbackResult: PlaceSearchResult = {
+    id: `${lat.toFixed(5)}-${lon.toFixed(5)}`,
+    name: fallbackName,
+    displayName: fallbackName,
+    lat,
+    lon,
+    spaceType: "outdoor",
+  };
+
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=jsonv2&accept-language=vi`
+    );
+    if (!res.ok) return fallbackResult;
+
+    const data = (await res.json()) as NominatimPlace;
+    return toPlaceResult({ ...data, lat: String(lat), lon: String(lon) }, lat, lon);
+  } catch {
+    return fallbackResult;
+  }
+}
 
 export async function getLocationCoords(query: string): Promise<Location | null> {
   try {
