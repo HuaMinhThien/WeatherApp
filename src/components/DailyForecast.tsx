@@ -8,13 +8,13 @@ interface DailyForecastProps {
 }
 
 const PLACEHOLDER_DAYS = [
-  { label: "Tue", icon: "/images/icon-rain.webp" },
-  { label: "Wed", icon: "/images/icon-overcast.webp" },
-  { label: "Thu", icon: "/images/icon-drizzle.webp" },
-  { label: "Fri", icon: "/images/icon-partly-cloudy.webp" },
-  { label: "Sat", icon: "/images/icon-snow.webp" },
-  { label: "Sun", icon: "/images/icon-storm.webp" },
-  { label: "Mon", icon: "/images/icon-sunny.webp" },
+  { label: "T3", icon: "/images/icon-rain.webp" },
+  { label: "T4", icon: "/images/icon-overcast.webp" },
+  { label: "T5", icon: "/images/icon-drizzle.webp" },
+  { label: "T6", icon: "/images/icon-partly-cloudy.webp" },
+  { label: "T7", icon: "/images/icon-snow.webp" },
+  { label: "CN", icon: "/images/icon-storm.webp" },
+  { label: "T2", icon: "/images/icon-sunny.webp" },
 ];
 
 export function DailyForecast({
@@ -28,14 +28,14 @@ export function DailyForecast({
 
   return (
     <section className="sec2-daily-forecast">
-      <h3>Daily forecast</h3>
+      <h3>Dự báo theo ngày</h3>
       <div className="sec2-daily">
         {daily
           ? daily.time.map((time, index) => {
               const weekday =
                 index === 0
-                  ? "Today"
-                  : new Date(`${time}T12:00`).toLocaleDateString("en-US", {
+                  ? "Hôm nay"
+                  : new Date(`${time}T12:00`).toLocaleDateString("vi-VN", {
                       weekday: "short",
                     });
               const maxTemp = Math.round(daily.temperature_2m_max[index] ?? 0);

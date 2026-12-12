@@ -12,13 +12,13 @@ interface HourlyForecastProps {
 }
 
 const DEFAULT_WEEKDAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
+  "Thứ Hai",
+  "Thứ Ba",
+  "Thứ Tư",
+  "Thứ Năm",
+  "Thứ Sáu",
+  "Thứ Bảy",
+  "Chủ Nhật",
 ];
 
 export function HourlyForecast({
@@ -42,11 +42,11 @@ export function HourlyForecast({
 
   const weekdays = daily
     ? daily.time.map((time) =>
-        new Date(time).toLocaleDateString("en-US", { weekday: "long" })
+        new Date(time).toLocaleDateString("vi-VN", { weekday: "long" })
       )
     : DEFAULT_WEEKDAYS;
 
-  const currentDayLabel = weekdays[selectedDayIndex] ?? weekdays[0] ?? "Tuesday";
+  const currentDayLabel = weekdays[selectedDayIndex] ?? weekdays[0] ?? "Thứ Ba";
 
   let hourlyItems: {
     time: string;
@@ -69,7 +69,7 @@ export function HourlyForecast({
         time,
         temp: Math.round(hourly.temperature_2m[idx] ?? 0),
         icon: getWeatherIcon(hourly.weather_code[idx] ?? 0),
-        label: isNow ? "Now" : `${String(hour).padStart(2, "0")}:00`,
+        label: isNow ? "Bây giờ" : `${String(hour).padStart(2, "0")}:00`,
         isNow,
       };
     });
@@ -78,7 +78,7 @@ export function HourlyForecast({
   return (
     <section className="sec3-hourly-forecast">
       <div className="sec3-title">
-        <h3>Hourly forecast</h3>
+        <h3>Dự báo theo giờ</h3>
 
         <details className="drop-day" ref={dropdownRef} open={isOpen}>
           <summary
@@ -122,7 +122,7 @@ export function HourlyForecast({
                 {item.isNow ? (
                   <span className="hourly-now-badge">
                     <span className="hourly-now-dot" aria-hidden="true" />
-                    Now
+                    Bây giờ
                   </span>
                 ) : (
                   <p className="hourly-time">{item.label}</p>

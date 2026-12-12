@@ -21,7 +21,7 @@ export function FavouriteList({
     <section id="sec-favourite" className="favourite-location">
       {favourites.length === 0 ? (
         <p style={{ fontSize: "12px", color: "rgba(255, 255, 255, 0.78)", padding: "10px" }}>
-          No favorites
+          Chưa có địa điểm yêu thích
         </p>
       ) : (
         favourites.map((loc, index) => (
@@ -40,7 +40,7 @@ export function FavouriteList({
             <button
               type="button"
               className="btn-delete"
-              aria-label={`Remove ${loc.name} from favorites`}
+              aria-label={`Xóa ${loc.name} khỏi yêu thích`}
               onClick={(e) => {
                 e.stopPropagation();
                 onDelete(index);
