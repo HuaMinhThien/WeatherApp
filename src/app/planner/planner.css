@@ -577,6 +577,11 @@
   height: 100%;
   min-height: 580px;
   z-index: 1;
+  background: #070a3c;
+}
+
+.map-canvas .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(195deg) brightness(92%) contrast(92%) saturate(130%);
 }
 
 .map-search-overlay {
