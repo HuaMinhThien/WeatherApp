@@ -4,7 +4,7 @@ export async function getLocationCoords(query: string): Promise<Location | null>
   try {
     const encoded = encodeURIComponent(query.trim());
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?q=${encoded}&format=jsonv2`
+      `https://nominatim.openstreetmap.org/search?q=${encoded}&format=jsonv2&accept-language=vi`
     );
     if (!res.ok) return null;
 

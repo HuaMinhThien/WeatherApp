@@ -25,13 +25,13 @@ export function SearchBar({ onSearch, isLoading }: SearchBarProps) {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for a place..."
-          aria-label="Search for a place"
+          placeholder="Tìm kiếm địa điểm..."
+          aria-label="Tìm kiếm địa điểm"
         />
       </div>
 
       <button id="btn-search" type="submit" disabled={isLoading}>
-        {isLoading ? "..." : "Search"}
+        {isLoading ? "..." : "Tìm kiếm"}
       </button>
     </form>
   );

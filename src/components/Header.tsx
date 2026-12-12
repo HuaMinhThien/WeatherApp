@@ -22,7 +22,7 @@ export function Header({ onToggleFavourites }: HeaderProps) {
 
   return (
     <header>
-      <img src="/images/logo.svg" alt="Weather App Logo" />
+      <img src="/images/logo.svg" alt="Logo Ứng dụng Thời tiết" />
 
       <div className="settings-dropdown" ref={dropdownRef}>
         <button
@@ -33,7 +33,7 @@ export function Header({ onToggleFavourites }: HeaderProps) {
           onClick={() => setIsOpen((prev) => !prev)}
         >
           <img src="/images/icon-units.svg" alt="" />
-          <span>Settings</span>
+          <span>Cài đặt</span>
           <img src="/images/icon-dropdown.svg" alt="" style={{ height: "10px" }} />
         </button>
 
@@ -48,7 +48,7 @@ export function Header({ onToggleFavourites }: HeaderProps) {
                 setIsOpen(false);
               }}
             >
-              ⭐ Show Favourite
+              ⭐ Xem yêu thích
             </button>
           </div>
         )}

@@ -52,8 +52,8 @@ export function CurrentWeatherCard({
   let formattedDate = "--, --, ----";
   if (current) {
     const date = new Date(current.time);
-    const weekday = date.toLocaleDateString("en-US", { weekday: "long" });
-    const dayMonth = date.toLocaleDateString("en-US", {
+    const weekday = date.toLocaleDateString("vi-VN", { weekday: "long" });
+    const dayMonth = date.toLocaleDateString("vi-VN", {
       day: "numeric",
       month: "long",
     });
@@ -73,10 +73,10 @@ export function CurrentWeatherCard({
   const feelsLabel = !current
     ? "--"
     : tempDiff > 1
-      ? `+${tempDiff}° Warmer`
+      ? `+${tempDiff}° Ấm hơn`
       : tempDiff < -1
-        ? `${tempDiff}° Cooler`
-        : "Similar";
+        ? `${tempDiff}° Mát hơn`
+        : "Tương đương";
 
   const humidityPercent = current
     ? Math.min(Math.max(current.relative_humidity_2m, 0), 100)
@@ -107,7 +107,7 @@ export function CurrentWeatherCard({
               type="button"
               onClick={onAddFavourite}
             >
-              ⭐ Save to favorites
+              ⭐ Lưu vào yêu thích
             </button>
           )}
         </div>
@@ -129,7 +129,7 @@ export function CurrentWeatherCard({
           }}
         >
           <div className="param-header">
-            <p className="title-param">Feels Like</p>
+            <p className="title-param">Cảm nhận</p>
             <svg
               className="param-icon"
               viewBox="0 0 24 24"
@@ -188,7 +188,7 @@ export function CurrentWeatherCard({
           }}
         >
           <div className="param-header">
-            <p className="title-param">Humidity</p>
+            <p className="title-param">Độ ẩm</p>
             <svg
               className="param-icon"
               viewBox="0 0 24 24"
@@ -230,7 +230,7 @@ export function CurrentWeatherCard({
         >
           <div className="param-wind-layout">
             <div className="param-wind-info">
-              <p className="title-param">Wind</p>
+              <p className="title-param">Gió</p>
               <p className="current-param">
                 {current ? `${current.wind_speed_10m} km/h` : "-- km/h"}
               </p>
@@ -267,10 +267,10 @@ export function CurrentWeatherCard({
                 <line x1="13" y1="51" x2="15.5" y2="48.5" strokeOpacity="0.45" />
                 <line x1="51" y1="51" x2="48.5" y2="48.5" strokeOpacity="0.45" />
               </g>
-              <text x="32" y="14.5" textAnchor="middle" className="compass-label compass-label--n">N</text>
-              <text x="51" y="34.5" textAnchor="middle" className="compass-label">E</text>
-              <text x="32" y="54" textAnchor="middle" className="compass-label">S</text>
-              <text x="13" y="34.5" textAnchor="middle" className="compass-label">W</text>
+              <text x="32" y="14.5" textAnchor="middle" className="compass-label compass-label--n">B</text>
+              <text x="51" y="34.5" textAnchor="middle" className="compass-label">Đ</text>
+              <text x="32" y="54" textAnchor="middle" className="compass-label">N</text>
+              <text x="13" y="34.5" textAnchor="middle" className="compass-label">T</text>
               <g
                 className="compass-needle-wrap"
                 style={{ transform: `rotate(${windAngle}deg)` }}
@@ -306,7 +306,7 @@ export function CurrentWeatherCard({
           }}
         >
           <div className="param-header">
-            <p className="title-param">Precipitation</p>
+            <p className="title-param">Lượng mưa</p>
             <svg
               className="param-icon"
               viewBox="0 0 24 24"

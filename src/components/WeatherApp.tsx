@@ -42,13 +42,13 @@ export function WeatherApp() {
     try {
       const loc = await getLocationCoords(query);
       if (!loc) {
-        alert("Location not found. Please try again.");
+        alert("Không tìm thấy địa điểm. Vui lòng thử lại.");
         return;
       }
 
       const weatherData = await getWeather(loc.lat, loc.lon);
       if (!weatherData) {
-        alert("Failed to fetch weather data. Please try again.");
+        alert("Không thể tải dữ liệu thời tiết. Vui lòng thử lại.");
         return;
       }
 
@@ -76,17 +76,17 @@ export function WeatherApp() {
 
   const handleAddFavourite = () => {
     if (!location) return;
-    const name = location.name || "Unknown Location";
+    const name = location.name || "Địa điểm không xác định";
     const exists = favourites.some((item) => item.name === name);
     if (exists) {
-      alert(`Location "${name}" is already in favorites!`);
+      alert(`Địa điểm "${name}" đã có trong danh sách yêu thích!`);
       return;
     }
 
     const next = [...favourites, { name, lat: location.lat, lon: location.lon }];
     persistFavourites(next);
     setShowFavourites(true);
-    alert(`Location "${name}" has been added to favorites!`);
+    alert(`Đã thêm "${name}" vào danh sách yêu thích!`);
   };
 
   const handleDeleteFavourite = (index: number) => {
@@ -129,7 +129,7 @@ export function WeatherApp() {
       <Header onToggleFavourites={() => setShowFavourites((prev) => !prev)} />
 
       <main>
-        <h1 id="title">How&apos;s the sky looking today?</h1>
+        <h1 id="title">Hôm nay bầu trời thế nào?</h1>
 
         <SearchBar onSearch={handleSearch} isLoading={isLoading} />
 
