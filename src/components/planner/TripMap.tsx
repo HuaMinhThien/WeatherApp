@@ -54,6 +54,8 @@ export function TripMap({ stops, onAddStop, searchInputRef }: TripMapProps) {
     mapInstanceRef.current = map;
     layerGroupRef.current = group;
 
+    const rafId = window.requestAnimationFrame(() => map.invalidateSize());
+
     map.on("click", async (e: L.LeafletMouseEvent) => {
       if (isDropdownOpenRef.current) {
         setIsDropdownOpen(false);
@@ -74,6 +76,7 @@ export function TripMap({ stops, onAddStop, searchInputRef }: TripMapProps) {
     });
 
     return () => {
+      window.cancelAnimationFrame(rafId);
       isMountedRef.current = false;
       map.remove();
       mapInstanceRef.current = null;
