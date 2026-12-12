@@ -1,0 +1,339 @@
+"use client";
+
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
+import { reverseGeocode, searchLocations } from "@/services/weatherApi";
+import type { PlaceSearchResult, TripStop } from "@/types/trip";
+
+interface TripMapProps {
+  stops: TripStop[];
+  onAddStop: (place: PlaceSearchResult) => void;
+  searchInputRef: RefObject<HTMLInputElement | null>;
+}
+
+const DEFAULT_CENTER: [number, number] = [10.7769, 106.7009];
+
+export function TripMap({ stops, onAddStop, searchInputRef }: TripMapProps) {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const searchOverlayRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const layerGroupRef = useRef<L.LayerGroup | null>(null);
+  const onAddStopRef = useRef(onAddStop);
+  onAddStopRef.current = onAddStop;
+
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<PlaceSearchResult[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [isAddingPin, setIsAddingPin] = useState(false);
+
+  const isDropdownOpenRef = useRef(isDropdownOpen);
+  isDropdownOpenRef.current = isDropdownOpen;
+  const lastRouteSigRef = useRef<string>("");
+  const isMountedRef = useRef(true);
+  const pinRequestIdRef = useRef(0);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    const container = mapContainerRef.current;
+    if (!container || mapInstanceRef.current) return;
+
+    const map = L.map(container, {
+      center: DEFAULT_CENTER,
+      zoom: 11,
+      zoomControl: false,
+    });
+
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+      maxZoom: 19,
+    }).addTo(map);
+
+    const group = L.layerGroup().addTo(map);
+    mapInstanceRef.current = map;
+    layerGroupRef.current = group;
+
+    map.on("click", async (e: L.LeafletMouseEvent) => {
+      if (isDropdownOpenRef.current) {
+        setIsDropdownOpen(false);
+        return;
+      }
+
+      const requestId = ++pinRequestIdRef.current;
+      setIsAddingPin(true);
+      try {
+        const place = await reverseGeocode(e.latlng.lat, e.latlng.lng);
+        if (!isMountedRef.current) return;
+        onAddStopRef.current(place);
+      } finally {
+        if (isMountedRef.current && pinRequestIdRef.current === requestId) {
+          setIsAddingPin(false);
+        }
+      }
+    });
+
+    return () => {
+      isMountedRef.current = false;
+      map.remove();
+      mapInstanceRef.current = null;
+      layerGroupRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (searchOverlayRef.current && !searchOverlayRef.current.contains(e.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const group = layerGroupRef.current;
+    if (!map || !group) return;
+
+    group.clearLayers();
+
+    if (stops.length >= 2) {
+      L.polyline(
+        stops.map((s) => [s.lat, s.lon] as [number, number]),
+        {
+          color: "#38bdf8",
+          weight: 3.5,
+          opacity: 0.9,
+        }
+      ).addTo(group);
+    }
+
+    stops.forEach((stop, index) => {
+      const icon = L.divIcon({
+        className: "map-stop-marker-wrap",
+        html: `<div class="map-stop-marker">${index + 1}</div>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+      });
+
+      const tooltipEl = document.createElement("span");
+      tooltipEl.textContent = `${index + 1}. ${stop.name}`;
+
+      L.marker([stop.lat, stop.lon], { icon })
+        .bindTooltip(tooltipEl, {
+          direction: "top",
+          offset: [0, -14],
+          className: "map-stop-tooltip",
+        })
+        .addTo(group);
+    });
+
+    const routeSig = stops.map((s) => `${s.id}:${s.lat}:${s.lon}`).join("|");
+    if (routeSig !== lastRouteSigRef.current) {
+      lastRouteSigRef.current = routeSig;
+      if (stops.length === 1 && stops[0]) {
+        map.setView([stops[0].lat, stops[0].lon], 13, { animate: true });
+      } else if (stops.length >= 2) {
+        const bounds = L.latLngBounds(stops.map((s) => [s.lat, s.lon] as [number, number]));
+        map.fitBounds(bounds, { padding: [56, 56], maxZoom: 14, animate: true });
+      }
+    }
+  }, [stops]);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setResults([]);
+      setIsDropdownOpen(false);
+      return;
+    }
+
+    let cancelled = false;
+    const timer = window.setTimeout(async () => {
+      setIsSearching(true);
+      try {
+        const items = await searchLocations(trimmed);
+        if (!cancelled) {
+          setResults(items);
+          setIsDropdownOpen(true);
+        }
+      } finally {
+        if (!cancelled) setIsSearching(false);
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
+
+  const handleSearchSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setIsSearching(true);
+    try {
+      const items = await searchLocations(trimmed);
+      setResults(items);
+      setIsDropdownOpen(true);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleLocate = () => {
+    if (!navigator.geolocation) {
+      alert("Trình duyệt không hỗ trợ định vị.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        mapInstanceRef.current?.setView([pos.coords.latitude, pos.coords.longitude], 14, {
+          animate: true,
+        });
+      },
+      () => {
+        alert("Không thể lấy vị trí hiện tại. Vui lòng kiểm tra quyền truy cập vị trí.");
+      }
+    );
+  };
+
+  return (
+    <div className="map-stage">
+      <div ref={mapContainerRef} className="map-canvas" />
+
+      <div className="map-search-overlay" ref={searchOverlayRef}>
+        <form className="map-search-box" onSubmit={handleSearchSubmit}>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="map-search-icon"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onFocus={() => {
+              if (results.length > 0) setIsDropdownOpen(true);
+            }}
+            placeholder="Tìm kiếm địa điểm hoặc địa chỉ..."
+            aria-label="Tìm kiếm địa điểm trên bản đồ"
+          />
+          {query && (
+            <button
+              type="button"
+              className="map-search-clear"
+              aria-label="Xóa tìm kiếm"
+              onClick={() => {
+                setQuery("");
+                setResults([]);
+                setIsDropdownOpen(false);
+              }}
+            >
+              ×
+            </button>
+          )}
+        </form>
+
+        {isDropdownOpen && (
+          <div className="map-search-dropdown">
+            {isSearching && <div className="map-search-status">Đang tìm địa điểm...</div>}
+            {!isSearching && results.length === 0 && (
+              <div className="map-search-status">Không tìm thấy địa điểm phù hợp.</div>
+            )}
+            {!isSearching &&
+              results.map((item) => (
+                <div key={item.id} className="map-search-item">
+                  <div className="map-search-item-info">
+                    <div className="map-search-item-head">
+                      <span className="map-search-item-name">{item.name}</span>
+                      <span className={`space-pill is-${item.spaceType}`}>
+                        {item.spaceType === "indoor" ? "Trong nhà" : "Ngoài trời"}
+                      </span>
+                    </div>
+                    <p className="map-search-item-addr">{item.displayName}</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-add-result"
+                    onClick={() => {
+                      onAddStop(item);
+                      setIsDropdownOpen(false);
+                    }}
+                  >
+                    + Thêm
+                  </button>
+                </div>
+              ))}
+          </div>
+        )}
+      </div>
+
+      {isAddingPin && <div className="map-pin-status">Đang lấy thông tin địa điểm...</div>}
+
+      <div className="map-controls">
+        <button
+          type="button"
+          className="map-ctrl-btn"
+          aria-label="Phóng to"
+          onClick={() => mapInstanceRef.current?.zoomIn()}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          className="map-ctrl-btn"
+          aria-label="Thu nhỏ"
+          onClick={() => mapInstanceRef.current?.zoomOut()}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          className="map-ctrl-btn map-ctrl-locate"
+          aria-label="Định vị"
+          title="Định vị"
+          onClick={handleLocate}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            <circle cx="12" cy="12" r="7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+}
