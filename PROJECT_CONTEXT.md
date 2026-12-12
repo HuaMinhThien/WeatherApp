@@ -188,7 +188,8 @@ Phần này định nghĩa các tính năng mở rộng nhằm nâng cấp ứng
 ### 6.4. Cộng đồng Chia sẻ & Khám phá Lộ trình (Community Itinerary Feed)
 - **Mục tiêu:** Xây dựng không gian mở để người dùng đăng tải, lưu trữ và tham khảo các lộ trình thực tế từ cộng đồng.
 - **Chức năng chính:**
-  - **Đăng tải lộ trình (Publish Trip):** Người dùng xuất bản lộ trình đã thiết kế kèm mô tả ngắn, hình ảnh minh họa, gắn thẻ phân loại (VD: `#HẹnHòSàiGòn`, `#DuLịchĐàLạt`, `#TránhMưa`, `#CàPhêChill`) và mức chi phí ước tính.
+  - **Xác thực người dùng (Authentication):** Bắt buộc đăng nhập (ưu tiên **Google OAuth** qua Supabase Auth hoặc Firebase Auth) để đăng tải, chỉnh sửa/xóa lộ trình chính chủ, cũng như tương tác (Like, Save, Comment) và đồng bộ danh sách cá nhân. Khách chưa đăng nhập vẫn có thể xem và khám phá bảng tin công khai.
+  - **Đăng tải lộ trình (Publish Trip):** Người dùng đã đăng nhập xuất bản lộ trình đã thiết kế kèm mô tả ngắn, hình ảnh minh họa, gắn thẻ phân loại (VD: `#HẹnHòSàiGòn`, `#DuLịchĐàLạt`, `#TránhMưa`, `#CàPhêChill`) và mức chi phí ước tính.
   - **Khám phá & Lọc (Explore):** Trang bảng tin cộng đồng cho phép duyệt, tìm kiếm lộ trình theo địa phương, loại hình chuyến đi hoặc lượt yêu thích.
   - **Clone & Tùy biến (Use as Template):** Người dùng xem lộ trình của người khác có thể bấm **"Áp dụng lộ trình này"** để sao chép về tài khoản cá nhân; hệ thống tự động cập nhật lại dự báo thời tiết mới nhất theo ngày/giờ mà người dùng mới chọn.
 - **Yêu cầu hạ tầng bổ sung:**
